@@ -3,7 +3,11 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type RequestListener, type Server } from "node:http";
 import { createServer as createTlsServer } from "node:https";
-import type { AddressInfo } from "node:net";
+import {
+  type AddressInfo,
+  createServer as createSocketServer,
+  type Server as SocketServer,
+} from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -55,7 +59,8 @@ const listener: RequestListener = (request, response) => {
   answers[request.url ?? ""]?.(request, response);
 };
 
-const portOf = (server: Server) => (server.address() as AddressInfo).port;
+const portOf = (server: Server | SocketServer) =>
+  (server.address() as AddressInfo).port;
 const listen = (server: Server) =>
   new Promise<void>((done) => server.listen(0, "127.0.0.1", () => done()));
 
@@ -201,6 +206,47 @@ test("a trusted origin gets the request as sent, and limits still hold", async (
   const aborted = guarded(`${origin}/slow`, { signal: abort.signal });
   abort.abort(new Error("caller stopped"));
   await assert.rejects(aborted, /caller stopped/);
+});
+
+test("an answer that switches protocols fails, and an aborted call leaves nothing behind", async () => {
+  const switching = createSocketServer((socket) => {
+    socket.unref();
+    socket.on("error", () => {});
+    socket.once("data", () =>
+      socket.write(
+        "HTTP/1.1 101 Switching Protocols\r\nconnection: upgrade\r\nupgrade: x\r\n\r\n",
+      ),
+    );
+  });
+  await new Promise<void>((done) =>
+    switching.listen(0, "127.0.0.1", () => done()),
+  );
+  switching.unref();
+  const origin = `http://good.test:${portOf(switching)}`;
+  const guarded = createGuardedFetch({
+    ...at("127.0.0.1"),
+    allowOrigins: [origin],
+    timeoutMs: 2_000,
+  });
+  const late = new Promise<"hung">((done) =>
+    setTimeout(() => done("hung"), 4_000).unref(),
+  );
+  await assert.rejects(
+    Promise.race([guarded(origin), late]),
+    (error) => error instanceof EgressError && error.sent,
+  );
+  const failing = createGuardedFetch({
+    lookup: async () => {
+      throw new Error("no such name");
+    },
+  });
+  await assert.rejects(
+    failing("http://gone.test/", {
+      signal: AbortSignal.abort(new Error("stopped early")),
+    }),
+    /stopped early/,
+  );
+  await new Promise((done) => setTimeout(done, 20));
 });
 
 test("the next address is tried when one does not connect", async () => {

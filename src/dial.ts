@@ -121,6 +121,7 @@ export function dial(
   const readyEvent = isHttps ? "secureConnect" : "connect";
   return new Promise((resolve, reject) => {
     let sent = false;
+    let isAnswered = false;
     const request = send({
       host: address,
       port: url.port === "" ? undefined : Number(url.port),
@@ -153,8 +154,17 @@ export function dial(
       });
     });
     request.on("error", fail);
+    request.on("upgrade", (_answer, socket) => {
+      sent = true;
+      socket.destroy();
+      fail(new Error("the answer switched protocols"));
+    });
+    request.on("close", () => {
+      if (!isAnswered) fail(new Error("the connection closed"));
+    });
     request.on("response", (answer) => {
       sent = true;
+      isAnswered = true;
       clearTimeout(connecting);
       answerOf(answer, outgoing).then(resolve, fail);
     });
