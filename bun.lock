@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "outfetch",
+      "name": "fetchfence",
       "devDependencies": {
         "@biomejs/biome": "2.6.10",
         "@types/node": "24.19.5",

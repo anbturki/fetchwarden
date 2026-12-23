@@ -1,7 +1,7 @@
 {
-  "name": "outfetch",
+  "name": "fetchfence",
   "type": "module",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "license": "Apache-2.0",
   "description": "A fetch that refuses private, reserved and cloud metadata addresses",
   "devDependencies": {
@@ -34,10 +34,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anbturki/outfetch.git"
+    "url": "git+https://github.com/anbturki/fetchfence.git"
   },
-  "homepage": "https://github.com/anbturki/outfetch#readme",
+  "homepage": "https://github.com/anbturki/fetchfence#readme",
   "bugs": {
-    "url": "https://github.com/anbturki/outfetch/issues"
+    "url": "https://github.com/anbturki/fetchfence/issues"
   }
 }

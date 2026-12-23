@@ -1,4 +1,4 @@
-# outfetch
+# fetchfence
 
 A `fetch` for URLs someone else chose. It refuses private, reserved and cloud metadata addresses, so a webhook address, an image link or an identity provider's document cannot point your server at your own network.
 
@@ -9,11 +9,11 @@ The project is provided as is. There is no promised support, response time or ro
 ## Use it
 
 ```sh
-npm install outfetch@next
+npm install fetchfence@next
 ```
 
 ```ts
-import { createGuardedFetch, EgressError } from "outfetch";
+import { createGuardedFetch, EgressError } from "fetchfence";
 
 const guardedFetch = createGuardedFetch({ timeoutMs: 5_000 });
 
