@@ -1,5 +1,5 @@
 {
-  "name": "fetchfence",
+  "name": "fetchwarden",
   "type": "module",
   "version": "0.1.0-alpha.2",
   "license": "Apache-2.0",
@@ -34,10 +34,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anbturki/fetchfence.git"
+    "url": "git+https://github.com/anbturki/fetchwarden.git"
   },
-  "homepage": "https://github.com/anbturki/fetchfence#readme",
+  "homepage": "https://github.com/anbturki/fetchwarden#readme",
   "bugs": {
-    "url": "https://github.com/anbturki/fetchfence/issues"
+    "url": "https://github.com/anbturki/fetchwarden/issues"
   }
 }
